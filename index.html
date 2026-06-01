@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="no">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="./style.css">
+  <title>Oppslagstavle</title>
+
+</head>
+
+<body>
+
+  <h1>Oppslagstavle</h1>
+
+  <h2>Legg til melding</h2>
+
+  <input type="text" id="messageInput" placeholder="Skriv melding">
+
+  <button id="postMessage">
+    Legg ut
+  </button>
+
+  <hr>
+
+  <h2>Meldinger</h2>
+
+  <div id="messagesContainer"></div>
+
+  <script type="module">
+
+    import { initializeApp }
+      from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+
+    import {
+      getDatabase,
+      ref,
+      push,
+      onValue,
+      remove,
+      update
+    }
+      from "https://www.gstatic.com/firebasejs/12.13.0/firebase-database.js";
+
+
+    const firebaseConfig = {
+      apiKey: "DIN_API",
+      authDomain: "oppslagstavle-caee9.firebaseapp.com",
+      databaseURL:
+        "https://oppslagstavle-caee9-default-rtdb.firebaseio.com/",
+
+      projectId: "oppslagstavle-caee9",
+      storageBucket: "oppslagstavle-caee9.firebasestorage.app",
+      messagingSenderId: "53316296689",
+      appId: "DIN_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const input =
+      document.getElementById("messageInput");
+
+    const container =
+      document.getElementById("messagesContainer");
+
+
+    // LEGG TIL
+    document
+      .getElementById("postMessage")
+      .addEventListener("click", () => {
+
+        const text = input.value;
+
+        if (text === "") return;
+
+        push(
+          ref(db, "messages"),
+          {
+            message: text
+          }
+        );
+
+        input.value = "";
+
+      });
+
+
+    // VIS MELDINGER
+    onValue(
+      ref(db, "messages"),
+      (snapshot) => {
+
+        container.innerHTML = "";
+
+        snapshot.forEach((child) => {
+
+          const key = child.key;
+
+          const data = child.val();
+
+          container.innerHTML += `
+<div class="message">
+
+<p>${data.message}</p>
+
+<button onclick="editMessage('${key}')">
+Rediger
+</button>
+
+<button onclick="deleteMessage('${key}')">
+Slett
+</button>
+
+</div>
+`;
+
+        });
+
+      }
+    );
+
+
+    // SLETT
+    window.deleteMessage = (id) => {
+
+      remove(
+        ref(db,
+          "messages/" + id
+        )
+      );
+
+    };
+
+
+    // REDIGER
+    window.editMessage = (id) => {
+
+      let ny = prompt("Ny melding");
+
+      if (ny) {
+
+        update(
+          ref(
+            db,
+            "messages/" + id
+          ),
+          {
+            message: ny
+          }
+        );
+
+      }
+
+    };
+
+  </script>
+
+</body>
+
+</html>
